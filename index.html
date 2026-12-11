@@ -96,6 +96,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .opt:disabled,.opt.static{cursor:default}
 .opt.static:hover{border-color:var(--line)}
 .heart{color:#ef7fb0}
+.theme{display:flex;flex-direction:column;gap:8px}
+.theme + .theme{border-top:1px solid var(--line);padding-top:12px}
+.theme-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.theme-head h4{margin:0;font-size:1rem;flex:1}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .filebtn{display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}
 .filebtn:has(+ input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
@@ -226,8 +230,16 @@ const SYS = {
   ner:{nom:"Système nerveux et sens", c:"#b993f2"},
   mus:{nom:"Système musculosquelettique", c:"#f2a0b9"},
   rep:{nom:"Système reproducteur", c:"#7fd3c3"},
+  mel:{nom:"Substances pures et mélanges", c:"#9fb4ff"},
+  ene:{nom:"Énergie et transformations", c:"#ff9f73"},
   perso:{nom:"Mes questions", c:"#c9cbd6"}
 };
+/* Les catégories sont regroupées en thèmes dans les réglages */
+const THEMES = [
+  {nom:"L'être humain", sys:["dig","res","cir","lym","exc","ner","mus","rep"]},
+  {nom:"La matière et l'énergie", sys:["mel","ene"]},
+  {nom:"Mes questions", sys:["perso"]}
+];
 const RAW = [
 ["dig","Dans quelle partie du tube digestif commence la digestion chimique de l'amidon ?","La bouche","L'estomac","L'intestin grêle","Le gros intestin","La salive contient de l'amylase, une enzyme qui commence à transformer l'amidon dès la bouche."],
 ["dig","Dans quel organe se fait la plus grande partie de l'absorption des nutriments ?","L'intestin grêle","L'estomac","Le gros intestin","L'œsophage","Les villosités de l'intestin grêle offrent une immense surface d'échange avec le sang."],
@@ -642,7 +654,94 @@ const RAW = [
 ["rep", "Quel est le rôle des trompes utérines ?", "Conduire l'ovule de l'ovaire vers l'utérus", "Produire les ovules", "Produire des hormones mâles", "Évacuer l'urine", "C'est aussi là qu'a habituellement lieu la fécondation."],
 ["rep", "Quel est le rôle de l'urètre chez l'homme ?", "Évacuer l'urine et le sperme", "Produire les spermatozoïdes", "Produire la testostérone", "Relier les reins à la vessie", "L'urine et le sperme ne passent jamais en même temps."],
 ["rep", "En combien de périodes de trois mois divise-t-on la grossesse ?", "Trois trimestres", "Deux semestres", "Quatre saisons", "Neuf trimestres", "Chaque trimestre correspond à des étapes du développement du fœtus."],
-["rep", "Que doit éviter une personne enceinte pour protéger le fœtus ?", "L'alcool, le tabac et les drogues", "Les fruits et les légumes", "L'eau", "Le sommeil", "Ces substances traversent le placenta et peuvent nuire au développement du fœtus."]
+["rep", "Que doit éviter une personne enceinte pour protéger le fœtus ?", "L'alcool, le tabac et les drogues", "Les fruits et les légumes", "L'eau", "Le sommeil", "Ces substances traversent le placenta et peuvent nuire au développement du fœtus."],
+
+["mel", "Qu'est-ce qu'une substance pure ?", "Une matière formée d'une seule sorte de particules", "Une matière formée de plusieurs substances", "Une matière toujours liquide", "Une matière sans particules", "L'eau distillée, l'or et le sel de table sont des substances pures."],
+["mel", "Qu'est-ce qu'un mélange ?", "Une matière formée d'au moins deux substances différentes", "Une matière formée d'une seule sorte de particules", "Un élément du tableau périodique", "Une molécule formée de deux atomes identiques", "Les substances d'un mélange gardent leurs propriétés et peuvent être séparées."],
+["mel", "Qu'est-ce qu'un mélange homogène ?", "Un mélange dont on ne peut pas distinguer les constituants, même à la loupe", "Un mélange où l'on voit au moins deux phases", "Une substance pure", "Un mélange qui contient toujours un solide", "Une solution est un mélange homogène."],
+["mel", "Qu'est-ce qu'un mélange hétérogène ?", "Un mélange dont on peut distinguer au moins deux constituants", "Un mélange qui a l'air d'une seule substance", "Une substance formée de deux atomes", "Un mélange toujours gazeux", "Chaque partie qu'on peut distinguer s'appelle une phase."],
+["mel", "L'eau salée est…", "un mélange homogène (une solution)", "un mélange hétérogène", "une substance pure", "un élément", "Le sel dissous est invisible : on ne distingue qu'une seule phase."],
+["mel", "Une vinaigrette faite d'huile et de vinaigre est…", "un mélange hétérogène", "un mélange homogène", "une substance pure", "un composé", "L'huile et le vinaigre se séparent en deux couches visibles."],
+["mel", "L'air pur est…", "un mélange homogène de gaz", "une substance pure", "un élément", "un mélange hétérogène", "L'air contient surtout du diazote et du dioxygène, avec un peu d'argon et de CO₂."],
+["mel", "L'eau distillée est…", "une substance pure", "un mélange homogène", "un mélange hétérogène", "une solution", "La distillation retire les minéraux dissous : il ne reste que des molécules d'eau."],
+["mel", "L'eau du robinet est…", "un mélange homogène", "une substance pure", "un élément", "un mélange hétérogène", "Elle contient des minéraux et un peu de chlore dissous."],
+["mel", "Lequel de ces exemples est un mélange hétérogène ?", "Du sable dans l'eau", "Du sucre dissous dans l'eau", "L'air", "Le bronze", "On voit les grains de sable dans l'eau : il y a au moins deux phases."],
+["mel", "Lequel de ces exemples est une substance pure ?", "Le sel de table (chlorure de sodium)", "L'eau de mer", "Le jus d'orange", "L'air", "Le sel de table pur est formé d'une seule substance."],
+["mel", "Qu'est-ce qu'un élément ?", "Une substance pure formée d'une seule sorte d'atomes", "Une substance formée de plusieurs sortes d'atomes liés", "Un mélange de deux gaz", "Une solution", "Tous les éléments connus sont classés dans le tableau périodique."],
+["mel", "Qu'est-ce qu'un composé ?", "Une substance pure formée d'au moins deux sortes d'atomes liés chimiquement", "Un mélange de plusieurs substances", "Une substance formée d'une seule sorte d'atomes", "Un atome très lourd", "L'eau (H₂O) et le dioxyde de carbone (CO₂) sont des composés."],
+["mel", "L'eau (H₂O) est…", "un composé", "un élément", "un mélange homogène", "un mélange hétérogène", "Une molécule d'eau contient deux atomes d'hydrogène et un atome d'oxygène."],
+["mel", "Le dioxygène (O₂) est…", "un élément", "un composé", "un mélange", "une solution", "Ses molécules contiennent deux atomes, mais une seule sorte d'atomes : l'oxygène."],
+["mel", "De quoi une molécule de dioxyde de carbone (CO₂) est-elle formée ?", "1 atome de carbone et 2 atomes d'oxygène", "2 atomes de carbone et 1 atome d'oxygène", "1 atome de cobalt et 2 atomes d'oxygène", "Seulement des atomes de carbone", "Le petit chiffre en indice indique le nombre d'atomes de l'élément qui le précède."],
+["mel", "Quel est le symbole chimique du sodium ?", "Na", "So", "S", "Sd", "Na vient du nom latin du sodium, natrium."],
+["mel", "Quel est le symbole chimique du fer ?", "Fe", "F", "Fr", "Ir", "Fe vient du latin ferrum. F est le fluor."],
+["mel", "Qu'est-ce qu'un atome ?", "La plus petite particule d'un élément qui en garde les propriétés", "Un groupe d'atomes liés", "Une cellule vivante", "Un mélange de particules", "Un atome est trop petit pour être vu, même au microscope ordinaire."],
+["mel", "Qu'est-ce qu'une molécule ?", "Un groupe d'au moins deux atomes liés chimiquement", "Un seul atome", "Un mélange homogène", "Une substance toujours gazeuse", "Les atomes d'une molécule peuvent être pareils (O₂) ou différents (H₂O)."],
+["mel", "Dans de l'eau sucrée, quel est le soluté ?", "Le sucre", "L'eau", "La solution", "Le verre", "Le soluté est la substance dissoute."],
+["mel", "Dans une solution aqueuse, quel est le solvant ?", "L'eau", "Le soluté", "Le sel", "L'air", "« Aqueuse » veut dire que le solvant est l'eau."],
+["mel", "Qu'est-ce que la concentration d'une solution ?", "La quantité de soluté dans un certain volume de solution", "Le volume total de la solution", "La température de la solution", "La masse du contenant", "Elle s'exprime souvent en grammes par litre (g/L)."],
+["mel", "On dissout 20 g de sel dans de l'eau pour obtenir 500 mL de solution. Quelle est la concentration ?", "40 g/L", "10 g/L", "25 g/L", "100 g/L", "C = m ÷ V = 20 g ÷ 0,5 L = 40 g/L."],
+["mel", "Une solution contient 15 g de sucre dans 250 mL. Quelle est sa concentration ?", "60 g/L", "15 g/L", "3,75 g/L", "250 g/L", "C = 15 g ÷ 0,25 L = 60 g/L."],
+["mel", "Qu'est-ce qu'une dilution ?", "Ajouter du solvant pour diminuer la concentration", "Ajouter du soluté pour augmenter la concentration", "Évaporer tout le solvant", "Filtrer la solution", "La quantité de soluté reste la même, mais elle est répartie dans un plus grand volume."],
+["mel", "Qu'est-ce qu'une solution saturée ?", "Une solution qui ne peut plus dissoudre de soluté à cette température", "Une solution très diluée", "Une solution sans soluté", "Une solution qui bout", "Le soluté ajouté en trop reste au fond du contenant."],
+["mel", "En général, quel effet une hausse de température a-t-elle sur la solubilité d'un solide dans l'eau ?", "Elle l'augmente", "Elle la diminue", "Elle n'a aucun effet", "Elle la rend nulle", "Le sucre se dissout mieux dans le thé chaud que dans le thé glacé."],
+["mel", "Quelle technique sépare un solide non dissous d'un liquide à l'aide d'un papier ?", "La filtration", "La décantation", "La distillation", "L'évaporation", "Le solide reste sur le papier filtre et le liquide, le filtrat, passe au travers."],
+["mel", "Quelle technique consiste à laisser reposer un mélange pour que le solide se dépose au fond ?", "La décantation", "La filtration", "La distillation", "La centrifugation", "On verse ensuite doucement le liquide dans un autre contenant."],
+["mel", "Quelle technique permet de récupérer le sel dissous dans l'eau de mer ?", "L'évaporation", "La filtration", "La décantation", "Le tamisage", "L'eau s'évapore et le sel reste au fond; c'est ainsi qu'on récolte le sel de mer."],
+["mel", "Quelle technique permet de récupérer de l'eau pure à partir d'eau salée ?", "La distillation", "La filtration", "La décantation", "Le tamisage", "On fait bouillir l'eau, puis on condense la vapeur : le sel reste dans le premier contenant."],
+["mel", "Quelle technique sépare des particules solides de grosseurs différentes ?", "Le tamisage", "La distillation", "L'évaporation", "La dilution", "Les petites particules passent à travers les trous du tamis, les grosses restent dessus."],
+["mel", "Quelle technique utilise une rotation très rapide pour séparer les constituants d'un mélange ?", "La centrifugation", "La décantation", "La filtration", "La distillation", "On l'utilise par exemple pour séparer les cellules du plasma dans un échantillon de sang."],
+["mel", "Laquelle de ces propriétés est une propriété caractéristique ?", "Le point d'ébullition", "La masse", "Le volume", "La température", "Une propriété caractéristique permet d'identifier une substance, peu importe la quantité."],
+["mel", "Quelle est la masse volumique de l'eau pure ?", "1 g/mL", "10 g/mL", "0,1 g/mL", "100 g/mL", "Autrement dit, 1 mL d'eau a une masse d'environ 1 g."],
+["mel", "Un objet de 30 g occupe un volume de 10 mL. Quelle est sa masse volumique ?", "3 g/mL", "300 g/mL", "0,33 g/mL", "20 g/mL", "ρ = m ÷ V = 30 g ÷ 10 mL = 3 g/mL."],
+["mel", "Pourquoi l'huile flotte-t-elle sur l'eau ?", "Sa masse volumique est plus petite que celle de l'eau", "Elle est plus lourde que l'eau", "Elle se dissout dans l'eau", "Elle est plus chaude que l'eau", "Une substance moins dense flotte sur une substance plus dense."],
+["mel", "À quelle température l'eau pure bout-elle au niveau de la mer ?", "100 °C", "0 °C", "37 °C", "50 °C", "En altitude, la pression est plus faible et l'eau bout à une température un peu plus basse."],
+["mel", "La dissolution du sucre dans l'eau est un changement…", "physique", "chimique", "nucléaire", "biologique", "On peut retrouver le sucre en évaporant l'eau : sa nature n'a pas changé."],
+["mel", "Lequel de ces changements est un changement chimique ?", "Une bûche qui brûle", "De la glace qui fond", "Du sel qui se dissout", "De l'eau qui bout", "La combustion forme de nouvelles substances, comme du CO₂ et de la cendre."],
+["mel", "Lequel de ces indices montre qu'un changement chimique s'est sans doute produit ?", "Un dégagement de gaz inattendu (effervescence)", "Un changement de forme", "Un changement d'état", "Une dissolution", "Un changement de couleur, un dégagement de chaleur ou de lumière et la formation d'un précipité sont d'autres indices."],
+["mel", "Comment appelle-t-on le passage de l'état solide à l'état liquide ?", "La fusion", "La solidification", "La vaporisation", "La condensation", "Le passage inverse, du liquide au solide, s'appelle la solidification."],
+["mel", "Comment appelle-t-on le passage de l'état gazeux à l'état liquide ?", "La condensation liquide", "La vaporisation", "La fusion", "La sublimation", "C'est ce qui forme la buée sur un miroir après la douche."],
+["mel", "Qu'est-ce que la sublimation ?", "Le passage direct de l'état solide à l'état gazeux", "Le passage du liquide au solide", "Le passage du gaz au liquide", "La dissolution d'un solide", "La glace sèche (CO₂ solide) se sublime à la température de la pièce."],
+["mel", "Pendant que de la glace pure fond, que fait sa température ?", "Elle reste stable à 0 °C jusqu'à la fin de la fusion", "Elle monte sans arrêt", "Elle descend", "Elle monte jusqu'à 100 °C", "L'énergie reçue sert à changer l'état plutôt qu'à faire monter la température."],
+["ene", "Qu'est-ce que l'énergie ?", "La capacité d'accomplir un travail ou de provoquer un changement", "Une substance qu'on peut mettre dans un contenant", "Une forme de matière", "Une force qui attire les objets vers le sol", "On ne voit pas l'énergie elle-même, mais ses effets : mouvement, chaleur, lumière…"],
+["ene", "Quelle est l'unité de mesure de l'énergie ?", "Le joule (J)", "Le watt (W)", "Le newton (N)", "Le kelvin (K)", "Le watt mesure la puissance, le newton mesure une force."],
+["ene", "Combien de joules y a-t-il dans un kilojoule ?", "1 000", "10", "100", "1 000 000", "Le préfixe « kilo » veut dire mille."],
+["ene", "Que dit la loi de la conservation de l'énergie ?", "L'énergie ne se crée pas et ne se perd pas : elle se transforme ou se transfère", "L'énergie disparaît quand on l'utilise", "On peut créer de l'énergie à partir de rien", "L'énergie se transforme toujours en matière", "La quantité totale d'énergie reste la même."],
+["ene", "Qu'est-ce qu'une transformation d'énergie ?", "Le passage d'une forme d'énergie à une autre", "Le déplacement d'énergie d'un objet à un autre, sous la même forme", "La destruction de l'énergie", "La création d'énergie", "Exemple : une pile transforme de l'énergie chimique en énergie électrique."],
+["ene", "Qu'est-ce qu'un transfert d'énergie ?", "Le passage de l'énergie d'un objet à un autre, sans changement de forme", "Le passage d'une forme d'énergie à une autre", "La disparition de l'énergie", "La création d'énergie", "Exemple : une casserole chaude transmet de l'énergie thermique à la main qui la touche."],
+["ene", "Quelle forme d'énergie est emmagasinée dans les aliments ?", "L'énergie chimique", "L'énergie thermique", "L'énergie rayonnante", "L'énergie électrique", "Cette énergie est contenue dans les liaisons entre les atomes des molécules."],
+["ene", "Quelle forme d'énergie un objet possède-t-il grâce à son mouvement ?", "L'énergie cinétique", "L'énergie potentielle", "L'énergie chimique", "L'énergie rayonnante", "Plus un objet est rapide et lourd, plus il a d'énergie cinétique."],
+["ene", "Quelle forme d'énergie un objet possède-t-il parce qu'il est placé en hauteur ?", "L'énergie potentielle gravitationnelle", "L'énergie cinétique", "L'énergie thermique", "L'énergie électrique", "Plus l'objet est haut et lourd, plus son énergie potentielle est grande."],
+["ene", "À quoi correspond l'énergie mécanique d'un objet ?", "À la somme de son énergie cinétique et de son énergie potentielle", "Seulement à sa vitesse", "À sa température", "À l'énergie de ses atomes", "Une balle lancée vers le haut possède les deux à la fois."],
+["ene", "Quelle forme d'énergie la lumière du Soleil transporte-t-elle ?", "L'énergie rayonnante", "L'énergie chimique", "L'énergie électrique", "L'énergie mécanique", "L'énergie rayonnante voyage même dans le vide de l'espace."],
+["ene", "Qu'est-ce que l'énergie thermique ?", "L'énergie liée à l'agitation des particules d'une substance", "L'énergie de la lumière", "L'énergie emmagasinée dans une pile", "L'énergie d'un objet en hauteur", "Plus les particules s'agitent, plus la substance est chaude."],
+["ene", "Quelle transformation d'énergie se produit lors de la photosynthèse ?", "Rayonnante → chimique", "Chimique → rayonnante", "Thermique → électrique", "Électrique → chimique", "La plante emmagasine l'énergie de la lumière dans le glucose qu'elle fabrique."],
+["ene", "D'où vient l'énergie que les cellules du corps utilisent ?", "De l'énergie chimique des nutriments, comme le glucose", "De l'énergie électrique de l'air", "De l'énergie nucléaire du sang", "De l'énergie rayonnante absorbée par la peau", "La respiration cellulaire libère l'énergie chimique du glucose."],
+["ene", "Dans une ampoule à incandescence, l'énergie électrique devient surtout…", "de l'énergie thermique, et un peu d'énergie rayonnante", "de l'énergie chimique", "de l'énergie mécanique", "de l'énergie nucléaire", "Ces ampoules chauffent beaucoup : la plus grande partie de l'énergie devient de la chaleur."],
+["ene", "Quelle transformation se produit dans une pile qu'on utilise ?", "Chimique → électrique", "Électrique → chimique", "Rayonnante → électrique", "Thermique → chimique", "Quand on recharge une pile rechargeable, c'est l'inverse : électrique → chimique."],
+["ene", "Quelle transformation d'énergie se produit dans un panneau solaire photovoltaïque ?", "Rayonnante → électrique", "Électrique → rayonnante", "Chimique → électrique", "Thermique → chimique", "Les cellules du panneau captent la lumière et produisent un courant électrique."],
+["ene", "Dans une centrale hydroélectrique, l'énergie de l'eau en mouvement est transformée en…", "énergie électrique", "énergie chimique", "énergie rayonnante", "énergie nucléaire", "Au Québec, la majeure partie de l'électricité vient de centrales hydroélectriques."],
+["ene", "Une éolienne transforme l'énergie…", "cinétique du vent en énergie électrique", "électrique en énergie cinétique", "chimique en énergie thermique", "rayonnante en énergie chimique", "Le vent fait tourner les pales, qui actionnent une génératrice."],
+["ene", "Quand on brûle du bois dans un foyer, l'énergie chimique devient…", "de l'énergie thermique et rayonnante", "de l'énergie électrique", "de l'énergie nucléaire", "de l'énergie potentielle", "Le feu chauffe la pièce et produit de la lumière."],
+["ene", "Dans un moteur à essence, l'énergie chimique de l'essence devient surtout…", "de l'énergie mécanique et de l'énergie thermique", "de l'énergie rayonnante", "de l'énergie nucléaire", "de l'énergie chimique d'une autre forme", "Une grande partie se perd en chaleur : c'est pourquoi le moteur devient très chaud."],
+["ene", "Quand on se frotte les mains, l'énergie mécanique se transforme en…", "énergie thermique", "énergie électrique", "énergie chimique", "énergie rayonnante", "C'est le frottement qui produit cette chaleur."],
+["ene", "Quelle transformation se produit dans un grille-pain ?", "Électrique → thermique", "Thermique → électrique", "Chimique → électrique", "Rayonnante → chimique", "Les fils du grille-pain deviennent rouges en chauffant."],
+["ene", "Pendant une course, les muscles transforment l'énergie chimique en…", "énergie mécanique et thermique", "énergie électrique seulement", "énergie rayonnante", "énergie nucléaire", "C'est pourquoi on a chaud quand on fait de l'exercice."],
+["ene", "Quelle transformation se produit pendant la chute d'une balle lâchée du haut d'un toit ?", "Potentielle → cinétique", "Cinétique → potentielle", "Chimique → électrique", "Thermique → rayonnante", "Plus la balle descend, plus elle va vite."],
+["ene", "Quand on tend un arc avant de tirer une flèche, sous quelle forme l'énergie est-elle emmagasinée ?", "Énergie potentielle élastique", "Énergie chimique", "Énergie rayonnante", "Énergie thermique", "Quand on relâche la corde, cette énergie devient de l'énergie cinétique pour la flèche."],
+["ene", "Dans la dynamo d'un vélo, quelle transformation se produit ?", "Mécanique → électrique", "Électrique → mécanique", "Chimique → électrique", "Rayonnante → électrique", "Le mouvement de la roue fait tourner la dynamo, qui allume la lumière."],
+["ene", "Dans un haut-parleur, l'énergie électrique est transformée en…", "énergie sonore", "énergie chimique", "énergie nucléaire", "énergie potentielle", "Le son est produit par la vibration d'une membrane."],
+["ene", "Quelles transformations se produisent dans une lampe de poche allumée ?", "Chimique → électrique → rayonnante (et thermique)", "Rayonnante → chimique → électrique", "Électrique → chimique → mécanique", "Thermique → électrique → chimique", "La pile fournit l'énergie électrique, que l'ampoule transforme en lumière."],
+["ene", "Qu'est-ce que le rendement énergétique d'un appareil ?", "La part de l'énergie consommée qui est transformée en énergie utile", "La quantité totale d'énergie consommée", "La vitesse de l'appareil", "Le prix de l'appareil", "Aucun appareil n'a un rendement de 100 % : une partie de l'énergie devient de la chaleur inutile."],
+["ene", "Une ampoule consomme 100 J d'énergie électrique et produit 10 J de lumière. Quel est son rendement ?", "10 %", "90 %", "100 %", "1 000 %", "Rendement = énergie utile ÷ énergie consommée × 100 = 10 ÷ 100 × 100 = 10 %."],
+["ene", "Pourquoi une ampoule DEL consomme-t-elle moins d'énergie qu'une ampoule à incandescence pour éclairer autant ?", "Elle transforme une plus grande part de l'énergie électrique en lumière", "Elle crée de l'énergie", "Elle n'a pas besoin d'électricité", "Elle transforme l'énergie en matière", "Son rendement est bien meilleur : elle chauffe beaucoup moins."],
+["ene", "Lors d'une transformation d'énergie, l'énergie « perdue » se retrouve souvent sous forme…", "d'énergie thermique (chaleur)", "d'énergie nucléaire", "de matière", "de rien du tout", "L'énergie n'est pas détruite : elle se disperse surtout en chaleur."],
+["ene", "Laquelle de ces sources d'énergie est renouvelable ?", "Le vent", "Le pétrole", "Le charbon", "Le gaz naturel", "Le soleil, le vent et l'eau des rivières se renouvellent rapidement."],
+["ene", "Laquelle de ces sources d'énergie est non renouvelable ?", "Le pétrole", "Le soleil", "Le vent", "L'eau des rivières", "Le pétrole s'est formé sur des millions d'années : on l'utilise beaucoup plus vite qu'il ne se forme."],
+["ene", "En quelles unités indique-t-on souvent l'énergie contenue dans les aliments ?", "En kilojoules (kJ) ou en calories", "En watts", "En newtons", "En kilogrammes", "Les étiquettes nutritionnelles au Canada indiquent les Calories."],
+["ene", "En science, qu'est-ce que la chaleur ?", "Un transfert d'énergie thermique d'un corps plus chaud vers un corps plus froid", "La température d'un objet", "Une substance contenue dans les objets chauds", "Une forme de lumière", "La chaleur passe toujours spontanément du plus chaud au plus froid."],
+["ene", "On met un glaçon dans un verre de jus tiède. Dans quel sens l'énergie thermique passe-t-elle ?", "Du jus vers le glaçon", "Du glaçon vers le jus", "Dans les deux sens également", "Il n'y a aucun transfert", "Le jus se refroidit et le glaçon fond."],
+["ene", "Pendant la fusion de la glace, l'eau…", "absorbe de l'énergie thermique", "libère de l'énergie thermique", "ne reçoit aucune énergie", "transforme sa chaleur en électricité", "C'est pourquoi un glaçon refroidit une boisson en fondant."],
+["ene", "Lors de la solidification de l'eau en glace, l'eau…", "libère de l'énergie thermique", "absorbe de l'énergie thermique", "produit de la lumière", "produit de l'électricité", "Le passage inverse de la fusion libère la même quantité d'énergie."]
 ];
 const QBANK = RAW.map(r => ({s:r[0], q:r[1], a:r[2], w:[r[3],r[4],r[5]], e:r[6]}));
 
@@ -1358,10 +1457,12 @@ function readNames(){
 function setup(){
   S = {phase:"setup"}; setMood("night", "Préparation");
   const n = readNames().length;
-  const sysBoxes = Object.keys(SYS).map(s => {
-    const cnt = poolFor([s]).length;
-    return `<label class="check"><input type="checkbox" class="sys" value="${s}" ${settings.systems.includes(s) ? "checked" : ""}><span class="chip" style="background:${SYS[s].c}">${SYS[s].nom}</span><span class="sys-n" data-sysn="${s}">${cnt} question${cnt > 1 ? "s" : ""}</span></label>`;
-  }).join("");
+  const sysBoxes = THEMES.map((t, ti) => `<div class="theme">
+    <div class="theme-head"><h4>${t.nom}</h4>${t.sys.length > 1 || t.sys[0] !== "perso" ? `<button type="button" class="mini" data-theme="${ti}">Seulement ce thème</button>` : ""}</div>
+    ${t.sys.map(s => {
+      const cnt = poolFor([s]).length;
+      return `<label class="check"><input type="checkbox" class="sys" value="${s}" ${settings.systems.includes(s) ? "checked" : ""}><span class="chip" style="background:${SYS[s].c}">${SYS[s].nom}</span><span class="sys-n" data-sysn="${s}">${cnt} question${cnt > 1 ? "s" : ""}</span></label>`;
+    }).join("")}</div>`).join("");
   const wolfOpts = `<option value="auto">Automatique</option>` + [1,2,3,4,5,6,7,8].map(i => `<option value="${i}">${i}</option>`).join("");
   const body = `
   <p class="setup-intro">Un loup-garou classique où la science décide qui survit. Le meneur (vous) projette cet écran et lit les textes encadrés à voix haute. Une bonne réponse peut sauver la victime des loups ou innocenter un villageois, mais le vote du village est sans appel.</p>
@@ -1403,7 +1504,7 @@ function setup(){
         <option value="0">Aucune minuterie</option><option value="20">20 secondes</option><option value="30">30 secondes</option><option value="45">45 secondes</option><option value="60">60 secondes</option></select></div>
     </div>
     <div class="box">
-      <h3>4. Les systèmes au programme</h3>
+      <h3>4. Les thèmes au programme</h3>
       <div class="sys-list">${sysBoxes}</div>
       <div class="row"><span class="hint" id="freshInfo"></span><button type="button" class="mini" id="resetUsed">Remettre toutes les questions à neuf</button></div>
       <details><summary>Ajouter mes propres questions</summary>
@@ -1515,6 +1616,11 @@ function setup(){
   $("#resetUsed").addEventListener("click", () => { usedQ.clear(); store.set("lg-used", []); refreshFresh(); });
   stage.querySelectorAll(".sys").forEach(c => c.addEventListener("change", () => {
     settings.systems = [...stage.querySelectorAll(".sys:checked")].map(x => x.value); save(); refreshFresh();
+  }));
+  stage.querySelectorAll("[data-theme]").forEach(b => b.addEventListener("click", () => {
+    const keep = THEMES[+b.dataset.theme].sys;
+    stage.querySelectorAll(".sys").forEach(c => { c.checked = keep.includes(c.value); });
+    settings.systems = keep.slice(); save(); refreshFresh();
   }));
   const customInfo = () => {
     const r = parseCustom(customText);

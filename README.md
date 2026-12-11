@@ -1,6 +1,6 @@
 # Loup-garou du corps humain
 
-Un jeu de loup-garou à projeter en classe, où les connaissances en science décident qui survit. Conçu pour la science de **Secondaire 3** (Québec), univers vivant : l'être humain.
+Un jeu de loup-garou à projeter en classe, où les connaissances en science décident qui survit. Conçu pour la science de **Secondaire 3** (Québec) : l'être humain (univers vivant) ainsi que la matière et l'énergie (univers matériel).
 
 Le village de Sainte-Cellule cache des loups-garous. L'enseignant·e mène la partie à l'écran et lit les textes encadrés à voix haute. Une bonne réponse peut sauver la victime des loups ou donner un indice au village, mais le vote du village est sans appel.
 
@@ -21,7 +21,10 @@ Le village gagne quand tous les loups (et le joueur de flûte) sont éliminés. 
 
 ## Contenu
 
-- 405 questions à choix multiple avec explication, environ 50 par système, réparties sur 8 systèmes : digestif, respiratoire, circulatoire, lymphatique et immunité, excréteur, nerveux et sens, musculosquelettique, reproducteur. On coche les systèmes déjà vus en classe, ou un seul système pour une révision ciblée.
+- 491 questions à choix multiple avec explication, en deux thèmes :
+  - **L'être humain** (environ 50 par système) : digestif, respiratoire, circulatoire, lymphatique et immunité, excréteur, nerveux et sens, musculosquelettique, reproducteur.
+  - **La matière et l'énergie** (86 questions) : substances pures et mélanges (éléments, composés, solutions, concentration, techniques de séparation, propriétés, changements physiques et chimiques) et énergie et transformations (formes d'énergie, conservation, transformations, transferts, rendement).
+  - Le bouton « Seulement ce thème » coche d'un coup les catégories d'un thème. On peut aussi cocher une seule catégorie pour une révision ciblée.
 - Pas de répétition : le jeu retient les questions déjà posées, d'une partie à l'autre, et pige d'abord parmi celles jamais posées. Quand elles ont toutes été vues, la banque repart à neuf (un bouton permet aussi de la remettre à neuf).
 - Rôles : loups-garous (nombre automatique ou au choix), villageois et sept rôles spéciaux à activer au choix :
 
